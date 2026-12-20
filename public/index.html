@@ -70,7 +70,7 @@
   .iconbtn:hover{background:rgba(255,255,255,.3);}
   .iconbtn:active{transform:scale(.92);}
   .iconbtn:focus-visible,.segbtn:focus-visible,.chip:focus-visible,.startbtn:focus-visible,
-  .btn:focus-visible,.linkbtn:focus-visible,#answerInput:focus-visible,#submitBtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .btn:focus-visible,.linkbtn:focus-visible,#answerInput:focus-visible,#micBtn:focus-visible,#submitBtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
 
   .levelcard{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:12px;
     border-radius:20px;color:#fff;border:1px solid rgba(255,255,255,.35);
@@ -190,6 +190,10 @@
     border:2px solid var(--line);background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s;}
   #answerInput:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 4px rgba(124,77,255,.15);}
   #answerInput:disabled{background:#F4F1FA;}
+  #micBtn{flex:none;border:2px solid var(--line);border-radius:16px;width:52px;background:#fff;font-size:22px;cursor:pointer;line-height:1;}
+  #micBtn[hidden]{display:none;}
+  #micBtn:disabled{opacity:.4;cursor:default;}
+  #micBtn.listening{background:#FFE9EC;border-color:#E5484D;animation:blink .7s infinite alternate;}
   #submitBtn{flex:none;border:none;border-radius:16px;padding:0 22px;background:var(--ink);color:#fff;
     font-family:var(--display);font-size:18px;cursor:pointer;}
   #submitBtn:disabled{opacity:.4;cursor:default;}
@@ -383,6 +387,7 @@
       <div class="definition" id="definitionBox">불러오는 중…</div>
       <div class="answer-row">
         <input id="answerInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="정답을 입력하세요" aria-label="정답 입력" maxlength="12" lang="ko">
+        <button type="button" id="micBtn" aria-label="말로 답하기" title="말로 답하기" hidden>🎤</button>
         <button type="button" id="submitBtn">확인</button>
       </div>
       <div class="toolrow">
@@ -4177,7 +4182,7 @@
     S.answered = true; S.cur = null;
     clearTimeout(S.advTimer);
     $('feedback').textContent = ''; $('feedback').className = 'feedback';
-    $('answerInput').value = ''; $('answerInput').disabled = true; $('submitBtn').disabled = true;
+    $('answerInput').value = ''; $('answerInput').disabled = true; $('submitBtn').disabled = true; $('micBtn').disabled = true; stopVoice();
     $('submitBtn').textContent = '확인';
     $('hintBtn').disabled = true;
     $('goldenBanner').hidden = true; $('card').classList.remove('golden');
@@ -4233,7 +4238,7 @@
     box.innerHTML = (info.pos ? '<span class="pos">'+esc(info.pos)+'</span>' : '')+esc(info.def)+
       (info.src === 'api' ? '<span class="src-note">출처: 국립국어원 표준국어대사전, 우리말샘</span>' : '');
     $('progressText').textContent = S.mode === 'classic' ? (S.qi+1)+' / '+S.total : '정답 '+S.correct+'개';
-    const inp = $('answerInput'); inp.disabled = false; $('submitBtn').disabled = false; $('submitBtn').textContent = '확인';
+    const inp = $('answerInput'); inp.disabled = false; $('submitBtn').disabled = false; $('micBtn').disabled = false; $('submitBtn').textContent = '확인';
     $('hintBtn').disabled = false; updateHintLabel();
     try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
     S.qStart = performance.now();
@@ -4277,6 +4282,41 @@
       S.tEnd += d; S.rushEnd += d; S.qStart += d;
     }
   });
+
+
+  /* ----- 말로 답하기 (Web Speech API, 지원 기기에서만 🎤 표시) ----- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+  function looseNorm(s){ return normalize(s).replace(/[.,!?~·'"“”‘’\-_]/g,''); }
+  function stopVoice(){
+    if(rec && listening){ try{ rec.abort(); }catch(e){} }
+    listening = false; $('micBtn').classList.remove('listening');
+  }
+  function voiceMsg(t){ const fb = $('feedback'); fb.className = 'feedback'; fb.textContent = t; }
+  function startVoice(){
+    if(!SR || !S.running || S.answered) return;
+    if(listening){ stopVoice(); return; }
+    rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+    listening = true; $('micBtn').classList.add('listening'); voiceMsg('🎤 듣고 있어요… 낱말을 말해 주세요');
+    rec.onresult = ev=>{
+      if(!S.cur || S.answered) return;
+      const alts = [...ev.results[0]].map(a=>a.transcript);
+      const want = looseNorm(S.cur.w);
+      const hit = alts.find(t=>looseNorm(t) === want);
+      $('answerInput').value = (hit || alts[0] || '').replace(/[.,!?]/g,'').trim();
+      if(hit){ submit(); }
+      else { voiceMsg('이렇게 들렸어요: “'+($('answerInput').value||'?')+'” — 맞으면 [확인], 아니면 🎤를 다시 눌러 주세요'); }
+    };
+    rec.onerror = ev=>{
+      const e = ev && ev.error;
+      if(e === 'not-allowed' || e === 'service-not-allowed') voiceMsg('마이크 사용이 허용되지 않았어요. 설정에서 마이크를 허용하거나 글자로 입력해 주세요.');
+      else if(e === 'no-speech') voiceMsg('말소리가 들리지 않았어요. 🎤를 다시 눌러 주세요.');
+      else if(e !== 'aborted') voiceMsg('음성 인식을 쓸 수 없어요. 글자로 입력해 주세요.');
+    };
+    rec.onend = ()=>{ listening = false; $('micBtn').classList.remove('listening'); };
+    try{ rec.start(); }catch(e){ listening = false; $('micBtn').classList.remove('listening'); }
+  }
+  if(SR){ $('micBtn').hidden = false; $('micBtn').addEventListener('click', startVoice); }
 
   /* ----- 정답 확인 ----- */
   function submit(){
@@ -4346,7 +4386,7 @@
     let gift = false;
     if(S.correct % 5 === 0){ gift = true; setTimeout(openGift, 650); }
 
-    $('hintBtn').disabled = true;
+    $('hintBtn').disabled = true; $('micBtn').disabled = true; stopVoice();
     $('submitBtn').textContent = '다음 ▶';
     renderHud();
     checkMissions(); checkBadges(); save();
@@ -4371,7 +4411,7 @@
     fb.textContent = (reason === 'timeout' ? '⏰ 시간 초과! ' : '❌ 아쉬워요! ')+'정답은 「'+S.cur.w+'」'+(S.mode==='rush' ? ' (−5초)' : '');
     $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake');
     sfx('bad'); buzz([60,40,60]);
-    $('hintBtn').disabled = true;
+    $('hintBtn').disabled = true; $('micBtn').disabled = true; stopVoice();
     $('submitBtn').textContent = '다음 ▶';
     pulse('stLife'); renderHud();
     save();
