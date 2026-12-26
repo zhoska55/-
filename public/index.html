@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>우리말 초성 퀴즈</title>
+<title>우리말 초성 퀴즈 · 십자말풀이</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#A83E8C">
 <link rel="icon" href="/icon-192.png">
@@ -197,6 +197,37 @@
   #submitBtn{flex:none;border:none;border-radius:16px;padding:0 22px;background:var(--ink);color:#fff;
     font-family:var(--display);font-size:18px;cursor:pointer;}
   #submitBtn:disabled{opacity:.4;cursor:default;}
+
+  /* ----- 십자말풀이 (별도 게임) ----- */
+  .cwbtn{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;margin:14px 0 0;border:2px solid var(--purple);background:#fff;color:var(--purple);border-radius:18px;padding:13px;font-family:var(--display);font-size:18px;cursor:pointer;}
+  .cwbtn small{flex-basis:100%;text-align:center;font-family:inherit;font-weight:600;font-size:12px;color:var(--ink-soft);}
+  .cw-new{background:#ff5d8f;color:#fff;border-radius:8px;font-size:11px;padding:1px 6px;font-weight:800;font-family:inherit;}
+  .cw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:800;}
+  .cw-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:100%;max-width:380px;margin:0 auto 10px;}
+  .cw-c{position:relative;aspect-ratio:1;border-radius:8px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,5.2vw,24px);font-weight:800;color:var(--ink);padding:0;font-family:inherit;}
+  .cw-c.blk{background:#B7A6E6;border-color:#B7A6E6;}
+  .cw-c .cn{position:absolute;top:1px;left:3px;font-size:10px;font-weight:700;color:var(--ink-soft);line-height:1;}
+  .cw-c.sel{background:#FFF1B8;border-color:#F2B600;}
+  .cw-c.done{background:#CFF0D8;border-color:#7CC896;}
+  .cw-c.hint{color:#c2185b;}
+  .cw-c.shown{background:#FFE0E9;border-color:#F29BB5;color:#a3194f;}
+  .cw-clues li.shown{color:#a3194f;}
+  .cw-selbar{background:#F4F1FA;border-radius:14px;padding:10px 12px;margin:6px 0 8px;font-size:14.5px;line-height:1.5;min-height:46px;}
+  .cw-row{display:flex;gap:8px;margin-bottom:8px;}
+  #cwInput{flex:1;min-width:0;font-family:inherit;font-size:19px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);}
+  #cwInput:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 4px rgba(124,77,255,.15);}
+  #cwOk{flex:none;border:none;border-radius:16px;padding:0 22px;background:var(--ink);color:#fff;font-family:var(--display);font-size:18px;cursor:pointer;}
+  .cw-msg{min-height:22px;font-size:14px;font-weight:700;margin-bottom:6px;}
+  .cw-fin{background:#E6F7EA;border:2px solid #7CC896;border-radius:14px;padding:10px 12px;margin:6px 0 8px;font-size:14.5px;line-height:1.7;}
+  .cw-msg.ok{color:#1b7f3b;} .cw-msg.bad{color:#c62828;}
+  .cw-clues{font-size:13.5px;line-height:1.5;margin-top:10px;}
+  .cw-clues h4{margin:10px 0 4px;font-size:14px;}
+  .cw-clues ol{list-style:none;margin:0;padding:0;}
+  .cw-clues li{padding:7px 9px;border-radius:10px;cursor:pointer;border:1px solid transparent;}
+  .cw-clues li.cur{background:#EFE7FF;border-color:var(--purple);}
+  .cw-clues li.done{color:#1b7f3b;}
+  .cw-clues li b{margin-right:4px;}
+  .cw-tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
   .toolrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
   .linkbtn{background:none;border:none;color:var(--purple);font-family:inherit;font-size:13.5px;font-weight:700;
     cursor:pointer;padding:4px 2px;}
@@ -326,7 +357,7 @@
 
 <div class="page">
   <div class="topbar">
-    <h1>🧩 우리말 초성 퀴즈</h1>
+    <h1>🧩 우리말 초성 퀴즈<span style="display:block;font-size:0.62em;opacity:.9;margin-top:2px;">＋ 십자말풀이</span></h1>
     <div class="hud-btns">
       <button class="iconbtn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
       <button class="iconbtn" id="recBtn" type="button" aria-label="내 기록과 배지 보기">🏅</button>
@@ -356,6 +387,7 @@
         <b id="heroTitle">오늘도 우리말 한 판!</b>
         <p id="heroSub">초성을 보고 뜻풀이에 맞는 낱말을 맞혀 보세요.</p>
       </div>
+      <button type="button" class="cwbtn" id="cwOpen">✏️ 십자말풀이 <span class="cw-new">NEW</span><small>7×7 낱말 퍼즐 · 풀이를 골라 낱말을 입력하세요</small></button>
       <div class="daily">
         <div class="daily-head"><span>📅 오늘의 미션</span><span id="attendLine"></span></div>
         <ul class="missions" id="missionList"></ul>
@@ -375,6 +407,20 @@
       <button type="button" class="startbtn" id="startBtn">▶ 게임 시작</button>
       <div class="rule" id="ruleText"></div>
       <a class="fbbtn" id="fbSetup" href="mailto:yueh622@gmail.com?subject=%5B%EC%9A%B0%EB%A6%AC%EB%A7%90%20%EC%B4%88%EC%84%B1%20%ED%80%B4%EC%A6%88%5D%20%EC%9D%98%EA%B2%AC%20%EB%B3%B4%EB%83%85%EB%8B%88%EB%8B%A4&body=%EC%A2%8B%EC%95%98%EB%8D%98%20%EC%A0%90%3A%0A%0A%EC%95%84%EC%89%AC%EC%9A%B4%20%EC%A0%90%20/%20%EA%B3%A0%EC%B3%A4%EC%9C%BC%EB%A9%B4%20%ED%95%98%EB%8A%94%20%EC%A0%90%3A%0A%0A%28%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%20%EC%98%88%3A%20%EA%B0%A4%EB%9F%AD%EC%8B%9C%20S23%29">💬 의견 보내기<small>좋았던 점, 불편한 점을 알려 주세요. 반영해서 고치겠습니다.</small></a>
+    </section>
+
+    <!-- CROSSWORD -->
+    <section id="view-cw" hidden>
+      <div class="cw-head"><button type="button" class="linkbtn" id="cwBack">← 처음으로</button><span id="cwTitle">십자말풀이</span><button type="button" class="linkbtn" id="cwNext">다른 판 ▶</button></div>
+      <div class="cw-grid" id="cwGrid" role="grid" aria-label="십자말풀이 판"></div>
+      <div class="cw-selbar" id="cwSel">풀이를 눌러 보세요.</div>
+      <div class="cw-row">
+        <input id="cwInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="낱말을 입력하세요" aria-label="십자말풀이 정답 입력" maxlength="8" lang="ko">
+        <button type="button" id="cwOk">확인</button>
+      </div>
+      <div class="cw-msg" id="cwMsg" aria-live="polite"></div>
+      <div class="cw-tools"><button type="button" class="linkbtn" id="cwHint">💡 힌트 (한 글자)</button><button type="button" class="linkbtn" id="cwReveal">🔍 정답 보기</button><span id="cwCount" class="linkbtn" style="cursor:default"></span><span id="cwTime" class="linkbtn" style="cursor:default">⏱ 0:00</span></div>
+      <div class="cw-clues"><h4>가로</h4><ol id="cwAcross"></ol><h4>세로</h4><ol id="cwDown"></ol></div>
     </section>
 
     <!-- PLAY -->
@@ -4115,7 +4161,7 @@
 
   /* ================= 화면 전환 ================= */
   function showView(name){
-    ['setup','play','over'].forEach(v=>{ $('view-'+v).hidden = (v !== name); });
+    ['setup','play','over','cw'].forEach(v=>{ $('view-'+v).hidden = (v !== name); });
     $('card').classList.remove('golden');
     window.scrollTo({top:0, behavior: reduceMotion ? 'auto':'smooth'});
   }
@@ -4241,6 +4287,7 @@
     const inp = $('answerInput'); inp.disabled = false; $('submitBtn').disabled = false; $('micBtn').disabled = false; $('submitBtn').textContent = '확인';
     $('hintBtn').disabled = false; updateHintLabel();
     try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+    setTimeout(keepQuestionVisible, 450);
     S.qStart = performance.now();
     if(S.mode === 'classic'){ S.tMax = 30; S.tEnd = S.qStart + 30000; startTimer(); }
     renderHud();
@@ -4581,6 +4628,182 @@
     setupDiff = b.dataset.diff; renderSetup();
   });
   $('startBtn').addEventListener('click', startGame);
+  /* ----- 십자말풀이 (초성 퀴즈와 별도 · 7×7) ----- */
+  const CW_DATA = [["대###오른쪽/중요성#래##/교#공중전화#/통##학##아/#일상생활#프/##대#동아리/빨래방###카",[[2,"A",0,4,"오른쪽","북쪽을 보고 섰을 때 동쪽과 같은 편"],[3,"A",1,0,"중요성","귀중하고 요긴한 성질"],[5,"A",2,2,"공중전화","길거리 같은 곳에 두어 누구나 돈을 내고 쓰는 전화"],[8,"A",4,1,"일상생활","날마다 반복되는 보통의 생활"],[11,"A",5,4,"동아리","같은 목적으로 모여 활동하는 학교의 모임"],[12,"A",6,0,"빨래방","돈을 내고 세탁기를 쓸 수 있는 곳"],[1,"D",0,0,"대중교통","버스나 지하철처럼 많은 사람이 이용하는 교통수단"],[2,"D",0,4,"오래전","지나간 지 한참 된 때"],[4,"D",1,2,"성공","목적한 것을 이룸"],[6,"D",2,3,"중학생","초등학교를 마치고 삼 년제 학교에 다니는 학생"],[7,"D",3,6,"아프리카","유럽 남쪽에 있는 큰 대륙"],[9,"D",4,2,"상대방","어떤 일을 할 때 마주 대하는 사람"],[10,"D",4,4,"활동","어떤 일을 이루려고 힘써 움직이는 일"]]],["##질#테이프/교과서#스##/통##스트레스/사##스##케/고속도로##이/##서#아파트/경찰관#침##",[[2,"A",0,4,"테이프","소리나 영상을 기록하는 띠 모양의 물건"],[3,"A",1,0,"교과서","학교에서 수업할 때 쓰도록 만든 책"],[4,"A",2,3,"스트레스","마음이나 몸에 느끼는 긴장과 압박"],[6,"A",4,0,"고속도로","자동차가 빠르게 달릴 수 있도록 만든 큰 도로"],[8,"A",5,4,"아파트","한 건물 안에 여러 가구가 따로 살도록 지은 집"],[9,"A",6,0,"경찰관","범죄를 막고 질서를 지키는 일을 하는 공무원 한 사람"],[1,"D",0,2,"질서","사물이 올바르게 있도록 하는 차례나 규칙"],[2,"D",0,4,"테스트","시험하여 알아봄"],[3,"D",1,0,"교통사고","자동차나 기차 따위의 운행 중에 생기는 사고"],[4,"D",2,3,"스스로","남의 힘을 빌리지 않고 자기 힘으로"],[5,"D",2,6,"스케이트","얼음 위를 미끄러져 달릴 수 있게 신는 날 달린 신"],[7,"D",4,2,"도서관","책을 모아 두고 사람들이 읽거나 빌려 갈 수 있게 한 곳"],[8,"D",5,4,"아침","날이 밝아 올 때부터 오전 사이의 시간"]]],["액##대학교수/세####과#/서비스#독서#/리#스타일#바/#도로#어린이/#자####올/전기밥솥##린",[[2,"A",0,3,"대학교수","대학에서 학생을 가르치는 직위의 교원"],[4,"A",2,0,"서비스","손님을 정성껏 대하거나 도움을 주는 일"],[6,"A",2,4,"독서","책을 읽음"],[7,"A",3,2,"스타일","옷이나 머리 등의 모양이나 방식"],[9,"A",4,1,"도로","자동차나 사람이 다니는 큰길"],[10,"A",4,4,"어린이","아이를 존중하여 이르는 말"],[11,"A",6,0,"전기밥솥","전기로 밥을 짓는 솥"],[1,"D",0,0,"액세서리","몸을 꾸미는 데 쓰는 장신구"],[3,"D",0,5,"교과서","학교에서 수업할 때 쓰도록 만든 책"],[5,"D",2,2,"스스로","남의 힘을 빌리지 않고 자기 힘으로"],[6,"D",2,4,"독일어","독일 사람들이 쓰는 말"],[8,"D",3,6,"바이올린","활로 줄을 문질러 소리를 내는 현악기"],[9,"D",4,1,"도자기","흙을 빚어 구운 그릇"]]],["#우표#원숭이/#리##고#발/#나뭇가지#소/#라#슴#레#/가#고속버스#/이#구##토#/드라마#신랑#",[[1,"A",0,1,"우표","편지에 붙여 요금을 냈음을 나타내는 작은 종이"],[2,"A",0,4,"원숭이","사람과 닮은 얼굴에 나무를 잘 타는 동물"],[4,"A",2,1,"나뭇가지","나무의 줄기에서 갈라져 나온 가지"],[8,"A",4,2,"고속버스","고속 도로를 달려 먼 곳을 오가는 버스"],[9,"A",6,0,"드라마","텔레비전이나 무대에서 보여 주는 극"],[10,"A",6,4,"신랑","결혼을 하는 남자"],[1,"D",0,1,"우리나라","우리 겨레가 세운 나라"],[2,"D",0,4,"원고지","글을 쓸 때 쓰는, 칸이 나뉜 종이"],[3,"D",0,6,"이발소","남자의 머리를 다듬어 주는 곳"],[5,"D",2,3,"가슴속","마음속 깊은 곳"],[6,"D",3,5,"레스토랑","서양 요리를 파는 음식점"],[7,"D",4,0,"가이드","관광객 등을 안내하는 사람"],[8,"D",4,2,"고구마","땅속에서 자라는 단맛 나는 뿌리채소"]]],["송##비눗방울/아시아##송#/지#나#전국#/##운동화##/#독서#번#놀/#일##호랑이/시어머니##터",[[2,"A",0,3,"비눗방울","비눗물로 만든 둥근 공기 방울"],[4,"A",1,0,"아시아","우리나라가 속한 세계에서 가장 큰 대륙"],[6,"A",2,4,"전국","온 나라"],[7,"A",3,2,"운동화","운동할 때 신는 편한 신발"],[8,"A",4,1,"독서","책을 읽음"],[10,"A",5,4,"호랑이","몸에 줄무늬가 있는 사나운 큰 고양잇과 동물"],[11,"A",6,0,"시어머니","남편의 어머니"],[1,"D",0,0,"송아지","소의 새끼"],[3,"D",0,5,"방송국","라디오나 텔레비전 프로그램을 만들어 내보내는 기관"],[5,"D",1,2,"아나운서","방송에서 뉴스 등을 전하는 사람"],[6,"D",2,4,"전화번호","전화를 걸고 받는 데 쓰는 기계마다 정해진 번호"],[8,"D",4,1,"독일어","독일 사람들이 쓰는 말"],[9,"D",4,6,"놀이터","아이들이 놀 수 있게 여러 놀이기구를 갖춘 곳"]]],["정신적###비/#혼##싸#닐/#부끄러움#봉/전부#시#돼지/기#할아버지#/밥#인##고#/솥###경기장",[[1,"A",0,0,"정신적","마음이나 정신에 관한 것"],[5,"A",2,1,"부끄러움","잘못이나 모자람이 있어 낯을 들기 어려운 마음"],[7,"A",3,0,"전부","사물의 모든 것"],[8,"A",3,5,"돼지","살이 찌고 코가 납작하며 꿀꿀 소리를 내는 가축"],[9,"A",4,2,"할아버지","부모의 아버지"],[10,"A",6,4,"경기장","운동 경기를 하는 곳"],[2,"D",0,1,"신혼부부","갓 결혼한 부부"],[3,"D",0,6,"비닐봉지","비닐로 만든 봉지"],[4,"D",1,4,"싸움","다투거나 겨루는 일"],[6,"D",2,3,"러시아","유럽 동부와 아시아 북부에 걸친 세계에서 가장 넓은 나라"],[7,"D",3,0,"전기밥솥","전기로 밥을 짓는 솥"],[8,"D",3,5,"돼지고기","먹을 수 있는 돼지의 살"],[9,"D",4,2,"할인","정해진 값에서 얼마를 깎음"]]],["교통사고###/##용#도시락/#디자인#아#/남자#쇄#버터/#이#소시지#/에너지#금##/###김치찌개",[[1,"A",0,0,"교통사고","자동차나 기차 따위의 운행 중에 생기는 사고"],[3,"A",1,4,"도시락","밥과 반찬을 담아 가지고 다니는 그릇, 또는 그 음식"],[5,"A",2,1,"디자인","실용적이면서도 아름답게 설계하고 꾸미는 일"],[7,"A",3,0,"남자","사내로 태어난 사람"],[8,"A",3,5,"버터","우유의 지방을 굳혀 만든 노란 식품"],[9,"A",4,3,"소시지","다진 고기를 창자 모양의 껍질에 넣어 만든 음식"],[11,"A",5,0,"에너지","일을 할 수 있는 힘"],[12,"A",6,3,"김치찌개","김치에 돼지고기 등을 넣고 끓인 찌개"],[2,"D",0,2,"사용자","물건이나 시설을 쓰는 사람"],[4,"D",1,5,"시아버지","남편의 아버지"],[5,"D",2,1,"디자이너","디자인을 하는 사람"],[6,"D",2,3,"인쇄소","글이나 그림을 종이에 찍어 내는 곳"],[10,"D",4,4,"시금치","잎이 진한 녹색인 채소"]]],["##손잡이#붕/#개##미디어/#나뭇가지#빵/#리#로#학#/고#고등학생#/양배추##증#/이#장난감##",[[1,"A",0,2,"손잡이","손으로 잡게 된 부분"],[5,"A",1,4,"미디어","신문과 방송처럼 정보를 전달하는 수단"],[6,"A",2,1,"나뭇가지","나무의 줄기에서 갈라져 나온 가지"],[10,"A",4,2,"고등학생","중학교를 마치고 삼 년제 학교에 다니는 학생"],[11,"A",5,0,"양배추","잎이 겹겹이 싸인 둥근 채소"],[12,"A",6,2,"장난감","아이들이 가지고 노는 물건"],[2,"D",0,4,"이미지","마음속에 떠오르는 모습이나 인상"],[3,"D",0,6,"붕어빵","붕어 모양 틀에 구운 빵"],[4,"D",1,1,"개나리","이른 봄에 노랗게 피는 꽃"],[7,"D",2,3,"가로등","길을 밝히기 위해 세운 등"],[8,"D",3,5,"학생증","학생임을 증명하는 카드"],[9,"D",4,0,"고양이","몸집이 작고 날쌘, 사람이 많이 기르는 동물"],[10,"D",4,2,"고추장","고춧가루와 메줏가루로 담근 매운 붉은 장"]]],["이웃##다람쥐/#어린아이##/#른##어려움/##아파트##/바나나##마#/##운전기사#/소방서##지도",[[1,"A",0,0,"이웃","가까이 사는 사람"],[3,"A",0,4,"다람쥐","꼬리가 길고 나무를 잘 타는 작은 동물"],[4,"A",1,1,"어린아이","나이가 어린 아이"],[5,"A",2,4,"어려움","하기가 쉽지 않은 일"],[6,"A",3,2,"아파트","한 건물 안에 여러 가구가 따로 살도록 지은 집"],[7,"A",4,0,"바나나","길쭉하고 노란 껍질을 벗겨 먹는 열대 과일"],[9,"A",5,2,"운전기사","자동차 운전을 직업으로 하는 사람"],[10,"A",6,0,"소방서","불을 끄는 일을 맡아보는 기관"],[11,"A",6,5,"지도","땅의 모습을 일정한 형식으로 줄여 나타낸 그림"],[2,"D",0,1,"웃어른","나이나 지위가 자기보다 높은 어른"],[3,"D",0,4,"다이어트","몸무게를 줄이기 위해 음식의 양을 조절하는 일"],[6,"D",3,2,"아나운서","방송에서 뉴스 등을 전하는 사람"],[8,"D",4,5,"마사지","몸을 주무르거나 문질러 피로를 풀어 주는 일"]]],["#신#여기저기/신혼여행###/#부#사자##/#부자#기초#/##식물#등#/###고등학교/돼지고기#교#",[[2,"A",0,3,"여기저기","여러 곳"],[3,"A",1,0,"신혼여행","갓 결혼한 부부가 함께 떠나는 여행"],[4,"A",2,3,"사자","갈기가 있는 맹수로 백수의 왕이라 불리는 동물"],[6,"A",3,1,"부자","재산이 많아 살림이 넉넉한 사람"],[8,"A",3,4,"기초","어떤 일의 밑바탕이 되는 것"],[10,"A",4,2,"식물","뿌리를 내리고 광합성을 하는 생물"],[12,"A",5,3,"고등학교","중학교를 마친 학생이 다니는 삼 년제 학교"],[13,"A",6,0,"돼지고기","먹을 수 있는 돼지의 살"],[1,"D",0,1,"신혼부부","갓 결혼한 부부"],[2,"D",0,3,"여행사","여행에 필요한 것을 마련해 주는 회사"],[5,"D",2,4,"자기","그 사람 자신"],[7,"D",3,2,"자식","부모가 낳은 아이"],[9,"D",3,5,"초등학교","우리나라 의무 교육의 첫 과정으로 육 년제인 학교"],[11,"D",4,3,"물고기","물속에 살며 지느러미로 헤엄치는 동물"]]],["#교통사고#프/##장#등산로/###과학#그/텔#대학교#램/레#한자###/비타민#회##/전#국회의원#",[[1,"A",0,1,"교통사고","자동차나 기차 따위의 운행 중에 생기는 사고"],[5,"A",1,4,"등산로","산에 오르는 길"],[6,"A",2,3,"과학","자연의 현상을 연구하여 얻은 체계적인 지식"],[8,"A",3,2,"대학교","여러 학부로 이루어진 고등 교육 기관"],[9,"A",4,2,"한자","중국에서 만들어진 문자"],[10,"A",5,0,"비타민","몸의 기능을 조절하는 데 꼭 필요한 영양소"],[12,"A",6,2,"국회의원","국민이 뽑아 나라의 법을 만드는 일을 하는 사람"],[2,"D",0,2,"통장","은행에서 입출금 내용을 적어 주는 장부"],[3,"D",0,4,"고등학교","중학교를 마친 학생이 다니는 삼 년제 학교"],[4,"D",0,6,"프로그램","방송이나 행사의 진행 차례나 내용"],[6,"D",2,3,"과학자","과학을 연구하는 일을 하는 사람"],[7,"D",3,0,"텔레비전","영상과 소리를 전파로 받아 보여 주는 기계"],[8,"D",3,2,"대한민국","우리나라의 공식 이름"],[11,"D",5,4,"회의","여러 사람이 모여 어떤 일을 의논함"]]],["##소#무#아/대도시#지난주/##지우개#머/해##체##니/외#대부분##/여행사#위아래/행#관#기##",[[4,"A",1,0,"대도시","사람이 많이 살고 경제와 문화의 중심이 되는 큰 도시"],[5,"A",1,4,"지난주","이번 주의 바로 앞의 주"],[6,"A",2,2,"지우개","연필로 쓴 글씨를 지우는 도구"],[9,"A",4,2,"대부분","절반이 훨씬 넘는 수나 양"],[11,"A",5,0,"여행사","여행에 필요한 것을 마련해 주는 회사"],[12,"A",5,4,"위아래","위와 아래"],[1,"D",0,2,"소시지","다진 고기를 창자 모양의 껍질에 넣어 만든 음식"],[2,"D",0,4,"무지개","비가 그친 뒤 하늘에 나타나는 일곱 빛깔의 둥근 띠"],[3,"D",0,6,"아주머니","결혼한 여자를 정답게 이르거나 부르는 말"],[7,"D",2,3,"우체부","편지나 소포를 배달하는 사람"],[8,"D",3,0,"해외여행","외국으로 나가서 하는 여행"],[9,"D",4,2,"대사관","외국에 머물며 자기 나라를 대표해 일하는 대사가 있는 기관"],[10,"D",4,4,"분위기","그 자리에서 풍기는 느낌"]]],["머리카락##책/##메#소설가/#블라우스#방/###체###/공#교통사고#/휴지통#진##/일##여기저기",[[1,"A",0,0,"머리카락","머리에 난 털"],[4,"A",1,4,"소설가","소설을 쓰는 사람"],[5,"A",2,1,"블라우스","여자가 입는 헐렁하고 가벼운 윗옷"],[8,"A",4,2,"교통사고","자동차나 기차 따위의 운행 중에 생기는 사고"],[10,"A",5,0,"휴지통","못 쓰게 된 종이 따위를 버리는 통"],[11,"A",6,3,"여기저기","여러 곳"],[2,"D",0,2,"카메라","사진을 찍는 기계"],[3,"D",0,6,"책가방","책을 넣어 들고 다니는 가방"],[4,"D",1,4,"소스","음식에 맛을 더하려고 곁들이는 걸쭉한 양념"],[6,"D",2,3,"우체통","편지를 넣으면 모아 가는 통"],[7,"D",4,0,"공휴일","국경일이나 명절처럼 나라에서 정해 모두 쉬는 날"],[8,"D",4,2,"교통","자동차나 기차 따위를 타고 오가는 일"],[9,"D",4,4,"사진기","사진을 찍는 기계"]]],["##고#한국어/시부모#라#린/##부동산#이/점##대##날/심#신문지##/시#문#하숙집/간호사#철##",[[2,"A",0,4,"한국어","우리나라 사람들이 쓰는 말을 학문적으로 이르는 말"],[4,"A",1,0,"시부모","남편의 부모"],[5,"A",2,2,"부동산","땅이나 건물처럼 옮길 수 없는 재산"],[8,"A",4,2,"신문지","신문에 쓰는 종이, 또는 다 읽은 신문"],[10,"A",5,4,"하숙집","돈을 내고 숙식을 하는 집"],[11,"A",6,0,"간호사","의사를 도와 환자를 돌보는 사람"],[1,"D",0,2,"고모부","아버지 누이의 남편"],[2,"D",0,4,"한라산","제주도 한가운데 솟은 우리나라에서 가장 높은 산"],[3,"D",0,6,"어린이날","오월 오일 어린이를 위한 기념일"],[6,"D",2,3,"동대문","서울 도성의 동쪽 정문인 흥인지문"],[7,"D",3,0,"점심시간","낮에 점심밥을 먹도록 정해 놓은 시간"],[8,"D",4,2,"신문사","신문을 만들어 펴내는 회사"],[9,"D",4,4,"지하철","땅 밑으로 다니는 철도, 또는 그 기차"]]],["#운전기사##/오#망##영#/랜#대중문화#/만남#학#관계/#대학교수#산/#문##화#기/##쓰레기통#",[[1,"A",0,1,"운전기사","자동차 운전을 직업으로 하는 사람"],[5,"A",2,2,"대중문화","일반 대중이 즐기는 문화"],[7,"A",3,0,"만남","서로 마주 대함"],[9,"A",3,5,"관계","둘 이상의 사람이나 사물이 서로 이어진 상태"],[11,"A",4,1,"대학교수","대학에서 학생을 가르치는 직위의 교원"],[13,"A",6,2,"쓰레기통","쓰레기를 버리는 통"],[2,"D",0,2,"전망대","멀리 내다볼 수 있게 높이 세운 곳"],[3,"D",1,0,"오랜만","어떤 일이 있은 뒤로 긴 시간이 지난 뒤"],[4,"D",1,5,"영화관","영화를 상영하는 곳"],[6,"D",2,3,"중학교","초등학교를 마친 학생이 다니는 삼 년제 학교"],[8,"D",3,1,"남대문","서울 도성의 남쪽 정문인 숭례문을 흔히 이르는 말"],[10,"D",3,6,"계산기","셈을 자동으로 해 주는 작은 기계"],[12,"D",4,4,"수화기","전화에서 상대의 말을 듣는 부분"]]]];
+  const CW_KEY = 'chosung_cw_v1';
+  let CWS = null;
+  function cwLoadSave(){ try{ const o = JSON.parse(localStorage.getItem(CW_KEY)||'{}'); return {done:Array.isArray(o.done)?o.done:[]}; }catch(e){ return {done:[]}; } }
+  function cwSave(o){ try{ localStorage.setItem(CW_KEY, JSON.stringify(o)); }catch(e){} }
+  function cwPick(from){
+    const sv = cwLoadSave();
+    const n = CW_DATA.length;
+    for(let k=0;k<n;k++){ const i=(from+k)%n; if(!sv.done.includes(i)) return i; }
+    return from % n;
+  }
+  function cwStart(pi){
+    const [g, cl] = CW_DATA[pi];
+    const rows = g.split('/');
+    CWS = {pi, rows, clues: cl.map(c=>({n:c[0],d:c[1],r:c[2],c:c[3],a:c[4],q:c[5]})), solved:new Set(), shown:new Set(), t0:Date.now(), hints:new Set(), sel:-1, cur:-1};
+    CWS.clues.sort((a,b)=> (a.d===b.d ? a.n-b.n : (a.d==='A'?-1:1)));
+    CWS.cells = {};
+    CWS.clues.forEach((c,i)=>{ for(let k=0;k<c.a.length;k++){ const r=c.r+(c.d==='D'?k:0), cc=c.c+(c.d==='A'?k:0); (CWS.cells[r+','+cc] = CWS.cells[r+','+cc]||[]).push(i); } });
+    CWS.nums = {}; CWS.clues.forEach(c=>{ CWS.nums[c.r+','+c.c] = c.n; });
+    $('cwMsg').textContent=''; $('cwMsg').className='cw-msg'; $('cwInput').value='';
+    cwTimerStart(); cwRevealReset();
+    cwRender(); cwSelect(0, false);
+  }
+  let CW_TIMER=null;
+  function cwFmt(ms){ const t=Math.floor(ms/1000); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+  function cwTick(){ if(CWS) $('cwTime').textContent='⏱ '+cwFmt(Date.now()-CWS.t0); }
+  function cwTimerStop(){ if(CW_TIMER){ clearInterval(CW_TIMER); CW_TIMER=null; } }
+  function cwTimerStart(){ cwTimerStop(); cwTick(); CW_TIMER=setInterval(cwTick,1000); }
+  let CW_RV=null;
+  function cwRevealReset(){ if(CW_RV){ clearTimeout(CW_RV); CW_RV=null; } $('cwReveal').textContent='🔍 정답 보기'; }
+  function cwReveal(){
+    if(!CWS || CWS.sel<0 || CWS.solved.has(CWS.sel)) return;
+    if(!CW_RV){
+      $('cwReveal').textContent='정말 볼까요? 한 번 더 누르세요';
+      CW_RV=setTimeout(cwRevealReset,3500); return;
+    }
+    cwRevealReset();
+    const i=CWS.sel, c=CWS.clues[i];
+    CWS.solved.add(i); CWS.shown.add(i);
+    const msg=$('cwMsg'); msg.className='cw-msg'; msg.textContent='정답은 「'+c.a+'」 입니다. (답을 본 낱말은 완성 기록에 포함되지 않아요)';
+    if(CWS.solved.size===CWS.clues.length){ cwFinish(true); return; }
+    const nx=CWS.clues.findIndex((x,k)=>k>i && !CWS.solved.has(k)); const nx2=nx>=0?nx:CWS.clues.findIndex((x,k)=>!CWS.solved.has(k));
+    cwSelect(nx2>=0?nx2:i, false);
+  }
+  function cwFinish(){
+    cwTimerStop(); cwTick();
+    const ms=Date.now()-CWS.t0, n=CWS.shown.size, msg=$('cwMsg');
+    if(n===0){
+      const sv=cwLoadSave(); if(!sv.done.includes(CWS.pi)) sv.done.push(CWS.pi); cwSave(sv);
+      msg.className='cw-msg ok'; msg.textContent='🎉 완성! '+cwFmt(ms)+' 만에 모두 맞혔어요. [다른 판 ▶]을 눌러 보세요.';
+      try{ sfx('lvl'); }catch(e){}
+    } else {
+      msg.className='cw-msg'; msg.textContent='끝! 답을 본 낱말이 '+n+'개예요. 다시 도전해 보세요. [다른 판 ▶]';
+    }
+    cwRender();
+    const f=$('cwSel'); f.className='cw-selbar cw-fin';
+    const ls=d=>CWS.clues.filter(x=>x.d===d).map(x=>x.n+'. '+x.a).join(' · ');
+    f.textContent=(n===0?'🎉 완성!':'📖 정답')+' — 가로: '+ls('A')+' / 세로: '+ls('D');
+  }
+  function cwCover(i){ const c=CWS.clues[i], a=new Set(); for(let k=0;k<c.a.length;k++) a.add((c.r+(c.d==='D'?k:0))+','+(c.c+(c.d==='A'?k:0))); return a; }
+  function cwLetter(key){
+    const ids = CWS.cells[key]||[];
+    for(const i of ids){ if(CWS.solved.has(i)){ const c=CWS.clues[i]; const [r,cc]=key.split(',').map(Number); return c.a[c.d==='D'? r-c.r : cc-c.c]; } }
+    const h = CWS.hints.has(key) ? CWS.rows[+key.split(',')[0]][+key.split(',')[1]] : '';
+    return h;
+  }
+  function cwRender(){
+    const grid = $('cwGrid'); grid.innerHTML='';
+    const selSet = CWS.sel>=0 ? cwCover(CWS.sel) : new Set();
+    for(let r=0;r<7;r++) for(let c=0;c<7;c++){
+      const key=r+','+c; const ch = CWS.rows[r][c];
+      const b=document.createElement('button'); b.type='button'; b.className='cw-c'; b.dataset.k=key;
+      if(ch==='#'){ b.className+=' blk'; b.disabled=true; b.setAttribute('aria-hidden','true'); }
+      else {
+        const L = cwLetter(key);
+        if(CWS.nums[key]){ const n=document.createElement('span'); n.className='cn'; n.textContent=CWS.nums[key]; b.appendChild(n); }
+        if(L){ b.appendChild(document.createTextNode(L)); { const ids=(CWS.cells[key]||[]); const sol=ids.filter(i=>CWS.solved.has(i)); if(sol.length){ b.className += sol.every(i=>CWS.shown.has(i)) ? ' shown' : ' done'; } else b.className+=' hint'; } }
+        if(selSet.has(key)) b.className+=' sel';
+        b.setAttribute('aria-label', (r+1)+'행 '+(c+1)+'열'+(L?' '+L:''));
+      }
+      grid.appendChild(b);
+    }
+    const mk = (d,ol)=>{ ol.innerHTML=''; CWS.clues.forEach((c,i)=>{ if(c.d!==d) return; const li=document.createElement('li'); li.dataset.i=i;
+      li.className=(CWS.solved.has(i)?(CWS.shown.has(i)?'shown ':'done '):'')+(i===CWS.sel?'cur':'');
+      li.innerHTML='<b>'+c.n+'</b>'+(CWS.solved.has(i)? c.a+(CWS.shown.has(i)?' 👁 ':' ✔ ') : '')+ '<span></span> <small>('+c.a.length+'글자)</small>';
+      li.querySelector('span').textContent = CWS.solved.has(i)? '' : c.q;
+      ol.appendChild(li); }); };
+    mk('A',$('cwAcross')); mk('D',$('cwDown'));
+    $('cwTitle').textContent='십자말풀이 '+(CWS.pi+1)+' / '+CW_DATA.length;
+    $('cwCount').textContent = CWS.solved.size+' / '+CWS.clues.length+' 완성';
+  }
+  function cwSelect(i, focus){
+    CWS.sel = i; const c = CWS.clues[i];
+    $('cwSel').className='cw-selbar';
+    $('cwSel').innerHTML = '<b>'+c.n+(c.d==='A'?' 가로':' 세로')+'</b> ('+c.a.length+'글자) ';
+    const sp=document.createElement('span'); sp.textContent = CWS.solved.has(i) ? (CWS.shown.has(i)?'정답: ':'이미 맞혔어요: ')+c.a : c.q; $('cwSel').appendChild(sp);
+    cwRender();
+    if(focus!==false){ try{ $('cwInput').focus({preventScroll:true}); }catch(e){ $('cwInput').focus(); } cwKeep(); }
+  }
+  function cwSubmit(){
+    if(!CWS || CWS.sel<0) return;
+    const i = CWS.sel, c = CWS.clues[i]; const v = normalize($('cwInput').value);
+    const msg = $('cwMsg');
+    if(!v){ $('cwInput').focus(); return; }
+    if(CWS.solved.has(i)){ msg.className='cw-msg ok'; msg.textContent='이미 맞힌 낱말이에요.'; return; }
+    if([...v].length !== c.a.length){ msg.className='cw-msg bad'; msg.textContent=c.a.length+'글자로 입력해 주세요.'; return; }
+    if(v === normalize(c.a)){
+      CWS.solved.add(i); $('cwInput').value=''; msg.className='cw-msg ok'; msg.textContent='⭕ 정답! '+c.a;
+      try{ sfx('ok'); }catch(e){} try{ buzz([30]); }catch(e){}
+      if(CWS.solved.size === CWS.clues.length){
+        cwFinish();
+        return;
+      }
+      const nx = CWS.clues.findIndex((x,k)=>k>i && !CWS.solved.has(k)); const nx2 = nx>=0 ? nx : CWS.clues.findIndex((x,k)=>!CWS.solved.has(k));
+      cwSelect(nx2>=0?nx2:i, true);
+    } else {
+      msg.className='cw-msg bad'; msg.textContent='아쉬워요. 다시 생각해 보세요.';
+      try{ sfx('bad'); }catch(e){} try{ buzz([60,40,60]); }catch(e){}
+      const card = $('card'); if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    }
+  }
+  function cwHint(){
+    if(!CWS || CWS.sel<0 || CWS.solved.has(CWS.sel)) return;
+    const c = CWS.clues[CWS.sel];
+    for(let k=0;k<c.a.length;k++){
+      const key=(c.r+(c.d==='D'?k:0))+','+(c.c+(c.d==='A'?k:0));
+      if(!CWS.hints.has(key)){ CWS.hints.add(key); break; }
+    }
+    $('cwMsg').className='cw-msg'; $('cwMsg').textContent='💡 힌트 글자를 칸에 표시했어요.';
+    cwRender();
+  }
+  function cwKeep(){
+    const inp = $('cwInput'); if(document.activeElement !== inp) return;
+    const vv = window.visualViewport;
+    const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    document.body.style.paddingBottom = kb > 80 ? (kb + 20) + 'px' : '';
+    const t = $('cwGrid'); if(t && t.scrollIntoView) t.scrollIntoView({block:'start'});
+  }
+  $('cwOpen').addEventListener('click', ()=>{ showView('cw'); cwStart(cwPick(Math.floor(Math.random()*CW_DATA.length))); });
+  $('cwReveal').addEventListener('click', cwReveal);
+  $('cwBack').addEventListener('click', ()=>{ cwTimerStop();  document.body.style.paddingBottom=''; showView('setup'); });
+  $('cwNext').addEventListener('click', ()=>{ cwStart(cwPick((CWS?CWS.pi:0)+1)); });
+  $('cwOk').addEventListener('click', cwSubmit);
+  $('cwHint').addEventListener('click', cwHint);
+  $('cwInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); cwSubmit(); } });
+  $('cwInput').addEventListener('focus', ()=>{ setTimeout(cwKeep,150); setTimeout(cwKeep,450); });
+  $('cwInput').addEventListener('blur', ()=>{ document.body.style.paddingBottom=''; });
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', cwKeep);
+  $('cwGrid').addEventListener('click', e=>{
+    const b = e.target.closest('.cw-c'); if(!b || b.disabled || !CWS) return;
+    const ids = CWS.cells[b.dataset.k]||[]; if(!ids.length) return;
+    let pick = ids[0];
+    if(ids.length>1 && ids.includes(CWS.sel)) pick = ids.find(i=>i!==CWS.sel);
+    cwSelect(pick, true);
+  });
+  ['cwAcross','cwDown'].forEach(id=>$(id).addEventListener('click', e=>{ const li=e.target.closest('li'); if(li) cwSelect(+li.dataset.i, true); }));
+
+  /* ----- 키보드가 뜻풀이를 가리지 않게 (12/26 테스터 의견) ----- */
+  function keepQuestionVisible(){
+    const inp = $('answerInput');
+    if(document.activeElement !== inp || !S.running) return;
+    const vv = window.visualViewport;
+    const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    document.body.style.paddingBottom = kb > 80 ? (kb + 20) + 'px' : '';
+    const t = $('wordMeta') || $('tiles');
+    if(t && t.scrollIntoView) t.scrollIntoView({block:'start'});
+  }
+  inp_kb_init();
+  function inp_kb_init(){
+    const inp = $('answerInput');
+    inp.addEventListener('focus', ()=>{ setTimeout(keepQuestionVisible, 150); setTimeout(keepQuestionVisible, 450); });
+    inp.addEventListener('blur', ()=>{ document.body.style.paddingBottom = ''; });
+    window.addEventListener('resize', keepQuestionVisible);
+    if(window.visualViewport) window.visualViewport.addEventListener('resize', keepQuestionVisible);
+  }
   $('submitBtn').addEventListener('click', submit);
   $('answerInput').addEventListener('keydown', e=>{
     if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); submit(); }
