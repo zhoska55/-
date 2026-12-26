@@ -217,6 +217,9 @@
   #cwInput{flex:1;min-width:0;font-family:inherit;font-size:19px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);}
   #cwInput:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 4px rgba(124,77,255,.15);}
   #cwOk{flex:none;border:none;border-radius:16px;padding:0 22px;background:var(--ink);color:#fff;font-family:var(--display);font-size:18px;cursor:pointer;}
+  #cwDock.kb{position:fixed;left:0;right:0;z-index:60;background:#fff;padding:8px 14px 10px;box-shadow:0 -6px 16px rgba(0,0,0,.18);border-radius:16px 16px 0 0;}
+  #cwDock.kb .cw-selbar{margin:0 0 6px;max-height:74px;overflow:auto;}
+  #cwDock.kb .cw-row{margin-bottom:0;}
   .cw-msg{min-height:22px;font-size:14px;font-weight:700;margin-bottom:6px;}
   .cw-fin{background:#E6F7EA;border:2px solid #7CC896;border-radius:14px;padding:10px 12px;margin:6px 0 8px;font-size:14.5px;line-height:1.7;}
   .cw-msg.ok{color:#1b7f3b;} .cw-msg.bad{color:#c62828;}
@@ -413,11 +416,12 @@
     <section id="view-cw" hidden>
       <div class="cw-head"><button type="button" class="linkbtn" id="cwBack">← 처음으로</button><span id="cwTitle">십자말풀이</span><button type="button" class="linkbtn" id="cwNext">다른 판 ▶</button></div>
       <div class="cw-grid" id="cwGrid" role="grid" aria-label="십자말풀이 판"></div>
+      <div id="cwDockWrap"><div id="cwDock">
       <div class="cw-selbar" id="cwSel">풀이를 눌러 보세요.</div>
       <div class="cw-row">
         <input id="cwInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="낱말을 입력하세요" aria-label="십자말풀이 정답 입력" maxlength="8" lang="ko">
         <button type="button" id="cwOk">확인</button>
-      </div>
+      </div></div></div>
       <div class="cw-msg" id="cwMsg" aria-live="polite"></div>
       <div class="cw-tools"><button type="button" class="linkbtn" id="cwHint">💡 힌트 (한 글자)</button><button type="button" class="linkbtn" id="cwReveal">🔍 정답 보기</button><span id="cwCount" class="linkbtn" style="cursor:default"></span><span id="cwTime" class="linkbtn" style="cursor:default">⏱ 0:00</span></div>
       <div class="cw-clues"><h4>가로</h4><ol id="cwAcross"></ol><h4>세로</h4><ol id="cwDown"></ol></div>
@@ -4760,22 +4764,32 @@
     $('cwMsg').className='cw-msg'; $('cwMsg').textContent='💡 힌트 글자를 칸에 표시했어요.';
     cwRender();
   }
+  function cwDockOff(){
+    const d=$('cwDock'), w=$('cwDockWrap'); if(!d) return;
+    d.classList.remove('kb'); d.style.bottom=''; w.style.minHeight='';
+  }
   function cwKeep(){
-    const inp = $('cwInput'); if(document.activeElement !== inp) return;
+    const inp = $('cwInput'); if(document.activeElement !== inp){ return; }
     const vv = window.visualViewport;
     const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-    document.body.style.paddingBottom = kb > 80 ? (kb + 20) + 'px' : '';
-    const t = $('cwGrid'); if(t && t.scrollIntoView) t.scrollIntoView({block:'start'});
+    const d=$('cwDock'), w=$('cwDockWrap');
+    if(kb > 80){
+      if(!d.classList.contains('kb')) w.style.minHeight = d.offsetHeight+'px';
+      d.classList.add('kb'); d.style.bottom = kb+'px';
+      document.body.style.paddingBottom = '';
+      const t = $('cwGrid'); if(t && t.scrollIntoView) t.scrollIntoView({block:'start'});
+    } else { cwDockOff(); }
   }
   $('cwOpen').addEventListener('click', ()=>{ showView('cw'); cwStart(cwPick(Math.floor(Math.random()*CW_DATA.length))); });
   $('cwReveal').addEventListener('click', cwReveal);
-  $('cwBack').addEventListener('click', ()=>{ cwTimerStop();  document.body.style.paddingBottom=''; showView('setup'); });
+  $('cwBack').addEventListener('click', ()=>{ cwTimerStop(); cwDockOff();  document.body.style.paddingBottom=''; showView('setup'); });
   $('cwNext').addEventListener('click', ()=>{ cwStart(cwPick((CWS?CWS.pi:0)+1)); });
   $('cwOk').addEventListener('click', cwSubmit);
   $('cwHint').addEventListener('click', cwHint);
   $('cwInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); cwSubmit(); } });
   $('cwInput').addEventListener('focus', ()=>{ setTimeout(cwKeep,150); setTimeout(cwKeep,450); });
-  $('cwInput').addEventListener('blur', ()=>{ document.body.style.paddingBottom=''; });
+  $('cwInput').addEventListener('blur', ()=>{ document.body.style.paddingBottom=''; setTimeout(()=>{ if(document.activeElement!==$('cwInput')) cwDockOff(); }, 400); });
+  $('cwOk').addEventListener('mousedown', e=>e.preventDefault());
   if(window.visualViewport) window.visualViewport.addEventListener('resize', cwKeep);
   $('cwGrid').addEventListener('click', e=>{
     const b = e.target.closest('.cw-c'); if(!b || b.disabled || !CWS) return;
