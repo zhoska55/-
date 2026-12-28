@@ -104,7 +104,7 @@
 
   /* ---------- main card ---------- */
   .card{position:relative;background:rgba(255,255,255,.95);border-radius:26px;padding:20px 18px 22px;
-    box-shadow:0 22px 50px rgba(30,10,70,.38);min-height:320px;overflow:hidden;}
+    box-shadow:0 22px 50px rgba(30,10,70,.38);min-height:320px;overflow:hidden;overflow:clip;}
   .card.golden{box-shadow:0 0 0 3px #FFD54A,0 0 34px rgba(255,200,40,.85),0 22px 50px rgba(30,10,70,.38);}
   .card.shake{animation:shake .45s;}
 
@@ -142,6 +142,8 @@
     background:var(--grad);color:#fff;font-family:var(--display);font-size:22px;cursor:pointer;
     box-shadow:0 10px 24px rgba(255,77,141,.42);transition:transform .15s;}
   .startbtn:active{transform:scale(.98);}
+  #startBtn{position:sticky;bottom:14px;z-index:30;}
+  #view-over > #retryBtn{position:sticky;bottom:14px;z-index:30;width:100%;margin:12px 0 8px;box-shadow:0 10px 24px rgba(255,77,141,.42);}
   .startbtn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
     transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;}
@@ -459,8 +461,8 @@
       <div class="newbadges" id="newBadges"></div>
       <div class="wrong-box" id="wrongBox" hidden><h4>📝 다시 보면 좋은 낱말</h4><ul id="wrongList"></ul></div>
       <a class="fbbtn" id="fbOver" href="mailto:yueh622@gmail.com?subject=%5B%EC%9A%B0%EB%A6%AC%EB%A7%90%20%EC%B4%88%EC%84%B1%20%ED%80%B4%EC%A6%88%5D%20%EC%9D%98%EA%B2%AC%20%EB%B3%B4%EB%83%85%EB%8B%88%EB%8B%A4&body=%EC%A2%8B%EC%95%98%EB%8D%98%20%EC%A0%90%3A%0A%0A%EC%95%84%EC%89%AC%EC%9A%B4%20%EC%A0%90%20/%20%EA%B3%A0%EC%B3%A4%EC%9C%BC%EB%A9%B4%20%ED%95%98%EB%8A%94%20%EC%A0%90%3A%0A%0A%28%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%20%EC%98%88%3A%20%EA%B0%A4%EB%9F%AD%EC%8B%9C%20S23%29">💬 의견 보내기<small>한 줄이라도 큰 힘이 됩니다.</small></a>
+      <button type="button" class="btn" id="retryBtn">🔁 한 판 더!</button>
       <div class="btnrow">
-        <button type="button" class="btn" id="retryBtn">🔁 한 판 더!</button>
         <button type="button" class="btn ghost small" id="shareBtn">📣 친구에게 자랑하기</button>
         <button type="button" class="btn ghost small" id="menuBtn">🏠 처음 화면</button>
       </div>
