@@ -223,6 +223,7 @@
     box-shadow:0 12px 18px -8px var(--g2),inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.14);}
   .nwbtn.ico .ic::before{content:"";position:absolute;left:10px;right:10px;top:6px;height:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none;}
   .nwbtn.ico .ic i{font-style:normal;font-size:38px;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.28));position:relative;}
+  .nwbtn.ico .ic i.ko{font-family:var(--display);font-size:25px;line-height:1.08;color:#fff;letter-spacing:3px;text-align:center;filter:none;text-shadow:0 2px 0 rgba(60,30,140,.45),0 4px 6px rgba(0,0,0,.25);}
   .nwbtn.ico b{font-family:var(--display);font-weight:400;font-size:17px;}
   .nwbtn.ico small{font-size:11.5px;padding:0 2px;}
   .nwbtn.ico .cw-new{position:absolute;top:9px;right:9px;margin:0;box-shadow:0 2px 6px rgba(255,93,143,.5);}
@@ -506,7 +507,7 @@
       </div>
       <div class="nwgrid icons">
         <button type="button" class="nwbtn ico" id="choOpen" style="--g1:#FF5C93;--g2:#FF9F5A"><span class="ic"><i>🎯</i></span><b>초성 퀴즈</b><small>초성을 보고 낱말 맞히기</small></button>
-        <button type="button" class="nwbtn ico" id="ecOpen" style="--g1:#6B5CFF;--g2:#B07BFF"><span class="ic"><i>🔠</i></span><b>낱말 묶기</b><small>16개를 네 묶음으로</small><span class="cw-new">NEW</span></button>
+        <button type="button" class="nwbtn ico" id="ecOpen" style="--g1:#6B5CFF;--g2:#B07BFF"><span class="ic"><i class="ko">ㄱㄴ<br>ㄷㄹ</i></span><b>낱말 묶기</b><small>16개를 네 묶음으로</small><span class="cw-new">NEW</span></button>
         <button type="button" class="nwbtn ico" id="spOpen" style="--g1:#12B5A0;--g2:#5BDB8B"><span class="ic"><i>✍️</i></span><b>맞춤법 한 판</b><small>맞는 표기 고르기</small><span class="cw-new">NEW</span></button>
         <button type="button" class="nwbtn ico" id="cwOpen" style="--g1:#FFB020;--g2:#FF7E3D"><span class="ic"><i>🧩</i></span><b>십자말풀이</b><small>7×7 낱말 퍼즐</small></button>
         <button type="button" class="nwbtn ico" id="chOpen" style="--g1:#2F8CFF;--g2:#4FD3FF"><span class="ic"><i>🔗</i></span><b>고리 낱말</b><small>끝말잇기로 6개 잇기</small><span class="cw-new">NEW</span></button>
@@ -552,7 +553,7 @@
 
     <!-- GROUP -->
     <section id="view-ec" hidden>
-      <div class="nw-head"><button type="button" class="linkbtn" id="ecBack">← 처음으로</button><span>🔠 낱말 묶기</span><button type="button" class="linkbtn" id="ecNew">새 판 ▶</button></div>
+      <div class="nw-head"><button type="button" class="linkbtn" id="ecBack">← 처음으로</button><span>㉠ 낱말 묶기</span><button type="button" class="linkbtn" id="ecNew">새 판 ▶</button></div>
       <div class="nw-sub" style="margin:0 0 4px" id="ecInfo"></div>
       <div id="ecBands"></div>
       <div class="ec-grid" id="ecGrid"></div>
@@ -5415,7 +5416,7 @@
     jong:['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
   };
   const EC_ANI = '소말개닭쥐새뱀곰게범용양벌', EC_BODY = '눈코입귀손발팔목배턱';
-  const EC_TAG = {ani:'🐾 숨은 동물', bod:'🖐️ 숨은 몸', vow:'🔤 같은 모음', cho:'🔡 같은 초성', open:'⭕ 받침 없음', allf:'🔒 받침 있음'};
+  const EC_TAG = {ani:'🐾 숨은 동물', bod:'🖐️ 숨은 몸', vow:'㉮ 같은 모음', cho:'㉠ 같은 초성', open:'⭕ 받침 없음', allf:'🔒 받침 있음'};
   let ECF = null, ECP = null;
   function ecFeat(){
     if(ECF) return ECF;
@@ -5434,9 +5435,9 @@
     const add = (kind,key,label,test,annot)=>{ if(F.filter(test).length>=6) P.push({kind:kind,key:key,label:label,test:test,annot:annot}); };
     add('ani','ani','🐾 동물이 숨어 있어요', f=>f.ani!=='', f=>f.ani);
     add('bod','bod','🖐️ 몸이 숨어 있어요', f=>f.bod!=='', f=>f.bod);
-    ['ㅏ','ㅗ','ㅜ','ㅣ','ㅓ','ㅡ'].forEach(v=>add('vow','vow'+v,'🔤 글자마다 모음이 모두 ‘'+v+'’', f=>f.vow===v));
+    ['ㅏ','ㅗ','ㅜ','ㅣ','ㅓ','ㅡ'].forEach(v=>add('vow','vow'+v,'㉮ 글자마다 모음이 모두 ‘'+v+'’', f=>f.vow===v));
     const cnt = {}; F.forEach(f=>{ cnt[f.cho] = (cnt[f.cho]||0)+1; });
-    Object.keys(cnt).filter(k=>cnt[k]>=6 && !/^ㅇ+$/.test(k)).forEach(k=>add('cho','cho'+k,'🔡 초성이 ‘'+k+'’인 낱말', f=>f.cho===k));
+    Object.keys(cnt).filter(k=>cnt[k]>=6 && !/^ㅇ+$/.test(k)).forEach(k=>add('cho','cho'+k,'㉠ 초성이 ‘'+k+'’인 낱말', f=>f.cho===k));
     add('open','open','⭕ 받침이 하나도 없는 낱말', f=>f.open);
     add('allf','allf','🔒 글자마다 받침이 있는 낱말', f=>f.allf);
     return P;
